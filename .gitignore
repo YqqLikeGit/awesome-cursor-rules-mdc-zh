@@ -2,7 +2,6 @@
 node_modules/
 bower_components/
 jspm_packages/
-package-lock.json
 yarn.lock
 *.tgz
 
@@ -68,6 +67,9 @@ public/ # Gatsby
 *.swo
 *~
 
+# Claude Code
+.claude/worktrees/
+
 # OS generated files
 .DS_Store
 .DS_Store?
@@ -90,6 +92,4 @@ coverage/
 *.lcov
 test-output/
 
-# Project specific
-translation-progress.json
 
