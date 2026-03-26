@@ -1,6 +1,6 @@
 ---
 description: 在Next.js 14中使用error.tsx文件实现错误处理的规则。
-globs: **/app/error.tsx
+globs: "**/app/error.tsx"
 ---
 - 错误处理（在error.tsx文件中）：
   tsx

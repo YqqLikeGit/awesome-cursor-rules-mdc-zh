@@ -1,7 +1,7 @@
 <!-- 编程开发技术文档翻译 -->
 ---
 description: 开发流程规范
-globs: **/*.*
+globs: "**/*.*"
 ---
 - 采用Git Flow分支策略
 - 代码变更需通过Pull Request审核

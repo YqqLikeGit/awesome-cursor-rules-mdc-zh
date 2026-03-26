@@ -1,6 +1,6 @@
 ---
 description: Next.js 14中服务器组件数据获取规则。
-globs: **/app/**/*.tsx
+globs: "**/app/**/*.tsx"
 ---
 - 在服务器组件中获取数据（.tsx文件）：
   tsx

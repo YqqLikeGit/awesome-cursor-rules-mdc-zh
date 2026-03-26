@@ -1,0 +1,16 @@
+{
+  "name": "awesome-cursor-rules-mdc-zh",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Chinese translations and tooling for Awesome Cursor Rules MDC",
+  "license": "CC0-1.0",
+  "scripts": {
+    "validate": "node scripts/validate-mdc.js",
+    "fix:yaml": "node scripts/fix-yaml-format.js",
+    "catalog": "node scripts/generate-rule-catalog.js",
+    "catalog:check": "node scripts/generate-rule-catalog.js --check"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

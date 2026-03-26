@@ -1,201 +1,118 @@
 # 安装指南
 
-本指南将帮助您在 Cursor 编辑器中安装和配置 Awesome Cursor Rules MDC 中文版。
+本文档是本仓库唯一的安装与更新说明来源。
 
-## 📋 系统要求
+仓库地址：`https://github.com/TideTree/awesome-cursor-rules-mdc-zh.git`
 
-- **Cursor 编辑器**: 最新版本
-- **操作系统**: Windows, macOS, Linux
-- **Git**: 用于克隆仓库（可选）
+## 环境要求
 
-## 🚀 安装方法
+- Cursor 最新版本
+- Git（可选，用于克隆仓库）
+- 支持复制文件的终端环境
 
-### 方法一：完整安装（推荐）
-
-适合需要全面技术栈支持的开发者。
+## 安装全部规则
 
 ```bash
-# 1. 克隆仓库
-git clone https://github.com/your-username/awesome-cursor-rules-mdc-zh.git
-
-# 2. 进入项目目录
+git clone https://github.com/TideTree/awesome-cursor-rules-mdc-zh.git
 cd awesome-cursor-rules-mdc-zh
-
-# 3. 创建 Cursor 规则目录（如果不存在）
 mkdir -p ~/.cursor/rules
-
-# 4. 复制所有规范文件
-cp -r rules-mdc-zh/* ~/.cursor/rules/
-
-# 5. 重启 Cursor 编辑器
+cp -r rules-mdc/* ~/.cursor/rules/
 ```
 
-### 方法二：选择性安装
+完成后重启 Cursor。
 
-适合只需要特定技术栈的开发者。
+## 按需安装规则
 
-#### 前端开发者
+### 前端
+
 ```bash
-# 安装前端核心规范
-cp rules-mdc-zh/react.mdc ~/.cursor/rules/
-cp rules-mdc-zh/vue.mdc ~/.cursor/rules/
-cp rules-mdc-zh/typescript.mdc ~/.cursor/rules/
-cp rules-mdc-zh/css.mdc ~/.cursor/rules/
-cp rules-mdc-zh/tailwind.mdc ~/.cursor/rules/
-cp rules-mdc-zh/next-js.mdc ~/.cursor/rules/
+mkdir -p ~/.cursor/rules
+cp rules-mdc/react.mdc ~/.cursor/rules/
+cp rules-mdc/typescript.mdc ~/.cursor/rules/
+cp rules-mdc/tailwind.mdc ~/.cursor/rules/
+cp rules-mdc/vite.mdc ~/.cursor/rules/
 ```
 
-#### 后端开发者
+### Python 后端
+
 ```bash
-# 安装后端核心规范
-cp rules-mdc-zh/python.mdc ~/.cursor/rules/
-cp rules-mdc-zh/fastapi.mdc ~/.cursor/rules/
-cp rules-mdc-zh/django.mdc ~/.cursor/rules/
-cp rules-mdc-zh/go.mdc ~/.cursor/rules/
-cp rules-mdc-zh/postgresql.mdc ~/.cursor/rules/
-cp rules-mdc-zh/mongodb.mdc ~/.cursor/rules/
+mkdir -p ~/.cursor/rules
+cp rules-mdc/python.mdc ~/.cursor/rules/
+cp rules-mdc/fastapi.mdc ~/.cursor/rules/
+cp rules-mdc/postgresql.mdc ~/.cursor/rules/
+cp rules-mdc/docker.mdc ~/.cursor/rules/
 ```
 
-#### 全栈开发者
+### 全栈
+
 ```bash
-# 安装全栈开发规范
-cp rules-mdc-zh/react.mdc ~/.cursor/rules/
-cp rules-mdc-zh/python.mdc ~/.cursor/rules/
-cp rules-mdc-zh/fastapi.mdc ~/.cursor/rules/
-cp rules-mdc-zh/postgresql.mdc ~/.cursor/rules/
-cp rules-mdc-zh/docker.mdc ~/.cursor/rules/
-cp rules-mdc-zh/git.mdc ~/.cursor/rules/
+mkdir -p ~/.cursor/rules
+cp rules-mdc/{react,python,fastapi,postgresql,docker,git}.mdc ~/.cursor/rules/
 ```
 
-### 方法三：项目级安装
+完整规则清单请查看 [规则目录](rules-catalog.md)。
 
-适合团队协作，确保团队成员使用相同的编码规范。
+## 项目级安装
+
+适合团队共享统一规则：
 
 ```bash
-# 1. 在项目根目录创建规则目录
 mkdir -p .cursor/rules
-
-# 2. 复制需要的规范文件
-cp /path/to/awesome-cursor-rules-mdc-zh/rules-mdc-zh/react.mdc .cursor/rules/
-cp /path/to/awesome-cursor-rules-mdc-zh/rules-mdc-zh/python.mdc .cursor/rules/
-
-# 3. 提交到版本控制
-git add .cursor/
-git commit -m "添加项目编码规范"
-git push
+cp /path/to/awesome-cursor-rules-mdc-zh/rules-mdc/react.mdc .cursor/rules/
+cp /path/to/awesome-cursor-rules-mdc-zh/rules-mdc/typescript.mdc .cursor/rules/
 ```
 
-## 🔧 配置说明
+将 `.cursor/rules/` 提交到仓库后，团队成员拉取代码即可获得相同规则。
 
-### Cursor 编辑器配置
+## 验证安装
 
-#### 全局配置
-规范文件安装到 `~/.cursor/rules/` 目录后，将对所有项目生效。
-
-#### 项目配置
-规范文件安装到项目的 `.cursor/rules/` 目录后，仅对当前项目生效，且优先级高于全局配置。
-
-### 规范文件说明
-
-每个 `.mdc` 文件包含：
-- **YAML 前置元数据**: 描述和文件匹配规则
-- **Markdown 内容**: 详细的编码规范和最佳实践
-
-示例文件结构：
-```yaml
----
-description: React 最佳实践的综合指南
-globs: *.js,*.jsx,*.ts,*.tsx
----
-# React 最佳实践：综合指南
-...
-```
-
-## ✅ 验证安装
-
-### 检查安装状态
 ```bash
-# 检查全局规则目录
 ls ~/.cursor/rules/
-
-# 检查项目规则目录
-ls .cursor/rules/
 ```
 
-### 测试功能
-1. 打开 Cursor 编辑器
-2. 创建一个新的 React 文件（如 `test.jsx`）
-3. 开始编写代码，观察是否有中文规范提示
-4. 使用 AI 助手功能，检查是否应用了中文编码规范
+也可以新建一个与规则匹配的文件类型，观察 Cursor 是否开始应用相应规则。
 
-## 🔄 更新规范
+## 更新规则
 
-### 手动更新
 ```bash
-# 1. 拉取最新版本
 cd awesome-cursor-rules-mdc-zh
-git pull origin main
-
-# 2. 更新规范文件
-cp -r rules-mdc-zh/* ~/.cursor/rules/
-
-# 3. 重启 Cursor 编辑器
+git pull --ff-only
+cp -r rules-mdc/* ~/.cursor/rules/
 ```
 
-### 自动更新脚本
-创建更新脚本 `update-rules.sh`：
-```bash
-#!/bin/bash
-cd ~/awesome-cursor-rules-mdc-zh
-git pull origin main
-cp -r rules-mdc-zh/* ~/.cursor/rules/
-echo "规范文件已更新，请重启 Cursor 编辑器"
-```
+## 常见问题
 
-## 🛠️ 故障排除
+### 规则没有生效
 
-### 常见问题
+1. 确认规则文件已复制到正确目录。
+2. 确认文件类型能匹配对应规则的 `globs`。
+3. 重启 Cursor。
 
-#### 问题1：规范文件不生效
-**解决方案**：
-1. 确认文件路径正确
-2. 重启 Cursor 编辑器
-3. 检查文件权限
+### 中文显示异常
 
-#### 问题2：中文显示乱码
-**解决方案**：
-1. 确保文件编码为 UTF-8
-2. 检查编辑器字符编码设置
+1. 确认文件编码为 UTF-8。
+2. 更新 Cursor 到最新版本。
 
-#### 问题3：规范冲突
-**解决方案**：
-1. 项目级规范优先于全局规范
-2. 删除冲突的规范文件
-3. 重新安装需要的规范
+### 多条规则看起来冲突
 
-### 获取帮助
+1. 检查是否同时安装了多份相近规则。
+2. 优先保留当前项目真正需要的规则。
+3. 项目级规则优先于全局规则。
 
-如果遇到安装问题：
-1. 查看 [FAQ](faq.md)
-2. 在 [GitHub Issues](https://github.com/your-username/awesome-cursor-rules-mdc-zh/issues) 中搜索相关问题
-3. 创建新的 Issue 描述问题
+## 平台说明
 
-## 📱 不同平台说明
+### Windows PowerShell
 
-### Windows
 ```powershell
-# PowerShell 命令
 New-Item -ItemType Directory -Path "$env:USERPROFILE\.cursor\rules" -Force
-Copy-Item -Path "rules-mdc-zh\*" -Destination "$env:USERPROFILE\.cursor\rules\" -Recurse
+Copy-Item -Path "rules-mdc\*" -Destination "$env:USERPROFILE\.cursor\rules\" -Recurse
 ```
 
-### macOS/Linux
+### macOS / Linux
+
 ```bash
-# Bash 命令
 mkdir -p ~/.cursor/rules
-cp -r rules-mdc-zh/* ~/.cursor/rules/
+cp -r rules-mdc/* ~/.cursor/rules/
 ```
 
----
-
-**安装完成后，您就可以享受中文编码规范带来的高效开发体验了！** 🎉
+如遇到安装问题，请到 [Issues](https://github.com/TideTree/awesome-cursor-rules-mdc-zh/issues) 反馈。

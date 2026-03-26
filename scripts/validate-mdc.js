@@ -9,6 +9,18 @@ const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
 
+function splitMdcSections(content) {
+    const match = content.match(/^((?:<!--([\s\S]*?)-->\s*)*)---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    if (!match) {
+        return null;
+    }
+
+    return {
+        yamlContent: match[3],
+        markdownContent: match[4]
+    };
+}
+
 class MDCValidator {
     constructor() {
         this.errors = [];
@@ -20,9 +32,6 @@ class MDCValidator {
         };
     }
 
-    /**
-     * 验证单个 MDC 文件
-     */
     validateFile(filePath) {
         console.log(`验证文件: ${filePath}`);
         this.stats.totalFiles++;
@@ -30,106 +39,93 @@ class MDCValidator {
         try {
             const content = fs.readFileSync(filePath, 'utf8');
             const fileName = path.basename(filePath);
-            
-            // 检查文件是否以 YAML 前置元数据开始
-            if (!content.startsWith('---\n')) {
-                this.addError(fileName, '文件必须以 YAML 前置元数据开始 (---)');
+            const sections = splitMdcSections(content);
+
+            if (!sections) {
+                this.addError(fileName, '文件必须包含 YAML 前置元数据');
                 return false;
             }
 
-            // 分离 YAML 前置元数据和 Markdown 内容
-            const parts = content.split('---\n');
-            if (parts.length < 3) {
-                this.addError(fileName, 'YAML 前置元数据格式错误');
+            const metadata = this.validateYAML(fileName, sections.yamlContent, sections.markdownContent);
+            if (!metadata) {
                 return false;
             }
 
-            const yamlContent = parts[1];
-            const markdownContent = parts.slice(2).join('---\n');
-
-            // 验证 YAML 前置元数据
-            if (!this.validateYAML(fileName, yamlContent)) {
-                return false;
-            }
-
-            // 验证 Markdown 内容
-            if (!this.validateMarkdown(fileName, markdownContent)) {
+            if (!this.validateMarkdown(fileName, sections.markdownContent, metadata)) {
                 return false;
             }
 
             this.stats.validFiles++;
             console.log(`✅ ${fileName} 验证通过`);
             return true;
-
         } catch (error) {
             this.addError(path.basename(filePath), `文件读取错误: ${error.message}`);
             return false;
         }
     }
 
-    /**
-     * 验证 YAML 前置元数据
-     */
-    validateYAML(fileName, yamlContent) {
+    validateYAML(fileName, yamlContent, markdownContent) {
         try {
-            const metadata = yaml.load(yamlContent);
-            
-            // 检查必需字段
+            const metadata = yaml.load(yamlContent) || {};
+
+            if (typeof metadata !== 'object' || Array.isArray(metadata)) {
+                this.addError(fileName, 'YAML 前置元数据必须是对象格式');
+                return null;
+            }
+
             if (!metadata.description) {
                 this.addError(fileName, 'YAML 前置元数据缺少 description 字段');
-                return false;
+                return null;
             }
 
-            if (!metadata.globs) {
+            if (!Object.prototype.hasOwnProperty.call(metadata, 'globs')) {
                 this.addError(fileName, 'YAML 前置元数据缺少 globs 字段');
-                return false;
+                return null;
             }
 
-            // 检查 description 是否为中文
             if (!/[\u4e00-\u9fa5]/.test(metadata.description)) {
                 this.addWarning(fileName, 'description 字段应该包含中文内容');
             }
 
-            // 检查 globs 格式
             if (typeof metadata.globs !== 'string') {
                 this.addError(fileName, 'globs 字段应该是字符串格式');
-                return false;
+                return null;
             }
 
-            return true;
+            if (metadata.globs.trim() === '' && !this.isMissingSourcePlaceholder(metadata, markdownContent)) {
+                this.addError(fileName, 'globs 字段不能为空');
+                return null;
+            }
 
+            return metadata;
         } catch (error) {
             this.addError(fileName, `YAML 解析错误: ${error.message}`);
-            return false;
+            return null;
         }
     }
 
-    /**
-     * 验证 Markdown 内容
-     */
-    validateMarkdown(fileName, markdownContent) {
-        // 检查是否有内容
+    validateMarkdown(fileName, markdownContent, metadata) {
         if (!markdownContent.trim()) {
             this.addError(fileName, 'Markdown 内容不能为空');
             return false;
         }
 
-        // 检查是否有中文内容
         if (!/[\u4e00-\u9fa5]/.test(markdownContent)) {
             this.addWarning(fileName, 'Markdown 内容应该包含中文翻译');
         }
 
-        // 检查是否有标题
-        if (!markdownContent.includes('#')) {
+        if (!this.isMissingSourcePlaceholder(metadata, markdownContent) && !markdownContent.includes('#')) {
             this.addWarning(fileName, 'Markdown 内容应该包含标题');
         }
 
         return true;
     }
 
-    /**
-     * 验证目录中的所有 MDC 文件
-     */
+    isMissingSourcePlaceholder(metadata, markdownContent) {
+        const description = typeof metadata.description === 'string' ? metadata.description : '';
+        return description.includes('源文件缺失') || markdownContent.includes('源文件缺失');
+    }
+
     validateDirectory(dirPath) {
         console.log(`开始验证目录: ${dirPath}\n`);
 
@@ -140,6 +136,7 @@ class MDCValidator {
 
         const files = fs.readdirSync(dirPath)
             .filter(file => file.endsWith('.mdc'))
+            .sort()
             .map(file => path.join(dirPath, file));
 
         if (files.length === 0) {
@@ -153,31 +150,22 @@ class MDCValidator {
             if (!this.validateFile(file)) {
                 this.stats.invalidFiles++;
             }
-            console.log(''); // 空行分隔
+            console.log('');
         });
 
         return this.stats.invalidFiles === 0;
     }
 
-    /**
-     * 添加错误
-     */
     addError(fileName, message) {
         this.errors.push({ file: fileName, message });
         console.log(`❌ ${fileName}: ${message}`);
     }
 
-    /**
-     * 添加警告
-     */
     addWarning(fileName, message) {
         this.warnings.push({ file: fileName, message });
         console.log(`⚠️  ${fileName}: ${message}`);
     }
 
-    /**
-     * 打印验证结果
-     */
     printResults() {
         console.log('\n' + '='.repeat(60));
         console.log('📊 验证结果统计');
@@ -204,28 +192,26 @@ class MDCValidator {
 
         const success = this.stats.invalidFiles === 0;
         console.log(`\n${success ? '✅ 所有文件验证通过!' : '❌ 存在验证失败的文件!'}`);
-        
+
         return success;
     }
 }
 
-// 主函数
 function main() {
     const validator = new MDCValidator();
-    const rulesDir = path.join(__dirname, '..', 'rules-mdc-zh');
-    
+    const rulesDir = path.join(__dirname, '..', 'rules-mdc');
+
     console.log('🔍 MDC 文件格式验证器');
     console.log('='.repeat(60));
-    
-    const success = validator.validateDirectory(rulesDir);
+
+    validator.validateDirectory(rulesDir);
     const finalResult = validator.printResults();
-    
+
     process.exit(finalResult ? 0 : 1);
 }
 
-// 如果直接运行此脚本
 if (require.main === module) {
     main();
 }
 
-module.exports = { MDCValidator };
+module.exports = { MDCValidator, splitMdcSections };
