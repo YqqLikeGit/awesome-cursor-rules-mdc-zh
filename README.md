@@ -37,6 +37,12 @@ cp rules-mdc/python.mdc ~/.cursor/rules/
 - [规则目录](docs/rules-catalog.md)
 - [贡献指南](CONTRIBUTING.md)
 
+## 相关中文资源
+
+| 资源 | 说明 |
+|------|------|
+| [ai-heihua-zh](https://github.com/YqqLikeGit/ai-heihua-zh) | AI & 编程黑话词典（MCP / Agent / Cursor / GitHub Star …）101+ 词条 · CLI 查词 |
+
 ## 贡献
 
 欢迎提交翻译修正、规则补充和文档改进。开始前请先阅读 [贡献指南](CONTRIBUTING.md)。如需反馈问题，请在 [Issues](https://github.com/TideTree/awesome-cursor-rules-mdc-zh/issues) 中提交。
